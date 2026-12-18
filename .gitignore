@@ -1,0 +1,26 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Datasets & raw downloads (too large for GitHub)
+datasets/
+visdrone_yolo/
+*.zip
+*.tar.gz
+
+# Temporary training runs (best.pt and logs are already in weights/ and results/)
+runs/
+yolov8s.pt
+yolov8n.pt
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx
