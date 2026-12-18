@@ -1,0 +1,3 @@
+Model,Precision,Recall,mAP@0.5,mAP@0.5:0.95,Inference Time (ms),FPS,Detections (conf>=0.25),Mean Confidence (conf>=0.25)
+Baseline YOLOv8s (COCO Pretrained),0.1682,0.0711,0.0542,0.0309,19.92,50.19,11930,0.4906
+Fine-Tuned YOLOv8s (VisDrone),0.4643,0.3257,0.2874,0.1647,19.95,50.12,49814,0.5672

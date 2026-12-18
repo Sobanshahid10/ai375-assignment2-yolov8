@@ -1,0 +1,4 @@
+split,images,annotations,small_objects_lt_32px,small_object_pct
+train,6471,343205,207605,60.49
+val,548,38759,26586,68.59
+test,1610,75102,50837,67.69
