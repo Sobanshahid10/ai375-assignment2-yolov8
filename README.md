@@ -66,7 +66,7 @@ Fine-tuning was executed on **Kaggle (NVIDIA Tesla T4 GPU, PyTorch 2.11.0+cu130)
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Baseline YOLOv8s (COCO)** | 0.1682 | 0.0711 | 0.0542 | 0.0309 | **19.92** | **50.19** | 11,930 | 0.4906 |
 | **Fine-Tuned YOLOv8s (VisDrone)** | **0.4643** | **0.3257** | **0.2874** | **0.1647** | 19.95 | 50.12 | **49,814** | **0.5672** |
-| **Relative Gain** | **2.76×** | **4.58×** | **5.30×** | **5.33×** | *~Same* | *~Same* | **4.18×** | **+15.6%** |
+| **Difference (Fine-Tuned − Baseline)** | **+0.2961 (2.76×)** | **+0.2546 (4.58×)** | **+0.2332 (5.30×)** | **+0.1338 (5.33×)** | `+0.03 ms` | `-0.07 FPS` | **+37,884 (4.18×)** | **+0.0766 (+15.6%)** |
 
 ### Visual Comparison (Ground Truth vs. Baseline vs. Fine-Tuned)
 
@@ -110,9 +110,18 @@ Fine-tuning was executed on **Kaggle (NVIDIA Tesla T4 GPU, PyTorch 2.11.0+cu130)
 
 An 18-second aerial intersection video (`1920×1080`, `59.94 fps`) was processed using `demo/realtime_demo.py` and `weights/best.pt`, overlaying bounding boxes, class labels, confidence scores, and a live smoothed FPS counter:
 
-| Before (Raw Input Video) | After (Processed Detection Output) |
-| :---: | :---: |
-| [`demo/demo_input.mp4`](demo/demo_input.mp4) | [`demo/demo_output.mp4`](demo/demo_output.mp4) |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="demo/demo_input_preview.gif" alt="Raw Input Video Preview" width="100%" />
+      <br /><sub><b>Before — Raw Aerial Input</b> (<a href="demo/demo_input.mp4">Full 1080p MP4</a>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="demo/demo_output_preview.gif" alt="Fine-Tuned YOLOv8s Output Video Preview" width="100%" />
+      <br /><sub><b>After — Fine-Tuned YOLOv8s + Live FPS</b> (<a href="demo/demo_output.mp4">Full 1080p MP4</a>)</sub>
+    </td>
+  </tr>
+</table>
 
 ```bash
 # Run on webcam or video file
