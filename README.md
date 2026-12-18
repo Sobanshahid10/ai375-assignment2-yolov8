@@ -114,11 +114,11 @@ An 18-second aerial intersection video (`1920×1080`, `59.94 fps`) was processed
   <tr>
     <td width="50%" align="center">
       <img src="demo/demo_input_preview.gif" alt="Raw Input Video Preview" width="100%" />
-      <br /><sub><b>Before — Raw Aerial Input</b> (<a href="demo/demo_input.mp4">Full 1080p MP4</a>)</sub>
+      <br /><sub><b>Before — Raw Aerial Input (1080p, 59.94 fps)</b></sub>
     </td>
     <td width="50%" align="center">
       <img src="demo/demo_output_preview.gif" alt="Fine-Tuned YOLOv8s Output Video Preview" width="100%" />
-      <br /><sub><b>After — Fine-Tuned YOLOv8s + Live FPS</b> (<a href="demo/demo_output.mp4">Full 1080p MP4</a>)</sub>
+      <br /><sub><b>After — Fine-Tuned YOLOv8s + Live FPS</b></sub>
     </td>
   </tr>
 </table>

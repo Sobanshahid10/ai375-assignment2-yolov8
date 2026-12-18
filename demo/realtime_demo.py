@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 import cv2
+import torch
 from ultralytics import YOLO
 
 
@@ -30,6 +31,14 @@ CLASS_COLORS = [
 ]
 
 
+def auto_device() -> str:
+    if torch.cuda.is_available():
+        return "0"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Real-time VisDrone YOLOv8 Detection Demo")
     parser.add_argument("--weights", type=str, default="weights/best.pt", help="Path to trained weights")
@@ -37,6 +46,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--imgsz", type=int, default=640, help="Inference image size")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold")
     parser.add_argument("--iou", type=float, default=0.45, help="NMS IoU threshold")
+    parser.add_argument("--device", type=str, default=auto_device(), help="Inference device (0, mps, cpu)")
     parser.add_argument("--save", type=str, default="", help="Optional output video path (.mp4)")
     parser.add_argument("--no-display", action="store_true", help="Disable GUI window (headless mode)")
     return parser.parse_args()
@@ -76,6 +86,7 @@ def main() -> None:
                 imgsz=args.imgsz,
                 conf=args.conf,
                 iou=args.iou,
+                device=args.device,
                 verbose=False,
             )[0]
             dt = max(time.perf_counter() - t0, 1e-6)
@@ -86,25 +97,45 @@ def main() -> None:
             confs = res.boxes.conf.cpu().numpy()
             clss = res.boxes.cls.cpu().numpy().astype(int)
 
+            scale = max(frame.shape[1] / 1280.0, 1.0)
+            box_thick = max(int(4 * scale), 3)
+            font_scale = 0.65 * scale
+            text_thick = max(int(2 * scale), 2)
+
             for (x1, y1, x2, y2), score, cls_id in zip(boxes, confs, clss):
                 color = CLASS_COLORS[cls_id % len(CLASS_COLORS)]
                 name = model.names.get(cls_id, str(cls_id))
                 label = f"{name} {score:.2f}"
-                cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), color, 2)
+                ix1, iy1, ix2, iy2 = int(x1), int(y1), int(x2), int(y2)
+                cv2.rectangle(frame, (ix1, iy1), (ix2, iy2), color, box_thick)
+                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_thick)
+                ty1 = max(iy1 - th - int(10 * scale), 0)
+                cv2.rectangle(frame, (ix1, ty1), (ix1 + tw + int(8 * scale), ty1 + th + int(10 * scale)), color, -1)
                 cv2.putText(
                     frame,
                     label,
-                    (int(x1), max(int(y1) - 6, 14)),
+                    (ix1 + int(4 * scale), ty1 + th + int(4 * scale)),
                     cv2.FONT_HERSHEY_SIMPLEX,
-                    0.5,
-                    color,
-                    2,
+                    font_scale,
+                    (255, 255, 255),
+                    text_thick,
                     cv2.LINE_AA,
                 )
 
             hud = f"FPS: {smoothed_fps:.1f} | Objects: {len(boxes)}"
-            cv2.rectangle(frame, (10, 10), (310, 44), (0, 0, 0), -1)
-            cv2.putText(frame, hud, (18, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2, cv2.LINE_AA)
+            pad_w = int(380 * scale)
+            pad_h = int(52 * scale)
+            cv2.rectangle(frame, (10, 10), (10 + pad_w, 10 + pad_h), (0, 0, 0), -1)
+            cv2.putText(
+                frame,
+                hud,
+                (int(20 * scale), int(42 * scale)),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.85 * scale,
+                (0, 255, 0),
+                text_thick,
+                cv2.LINE_AA,
+            )
 
             if writer is not None:
                 writer.write(frame)

@@ -10,6 +10,8 @@ env/
 # Datasets & raw downloads (too large for GitHub)
 datasets/
 visdrone_yolo/
+drive_upload/
+*.mp4
 *.zip
 *.tar.gz
 
