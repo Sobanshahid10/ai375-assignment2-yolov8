@@ -23,4 +23,4 @@ yolov8n.pt
 Thumbs.db
 .vscode/
 .idea/
-~$*.docx
+*.docx
